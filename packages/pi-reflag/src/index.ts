@@ -1,6 +1,4 @@
 import { type ExtensionAPI, isToolCallEventType } from "@earendil-works/pi-coding-agent";
-import { getIgnoreMode } from "./ignore-mode.js";
-import { rewriteBash } from "./shell.js";
 
 export default function piReflag(pi: ExtensionAPI): void {
   pi.registerFlag("pi-reflag-verbose", {
@@ -18,6 +16,11 @@ export default function piReflag(pi: ExtensionAPI): void {
     if (!isToolCallEventType("bash", event)) {
       return undefined;
     }
+
+    const [{ getIgnoreMode }, { rewriteBash }] = await Promise.all([
+      import("./ignore-mode.js"),
+      import("./shell.js"),
+    ]);
 
     const original = event.input.command;
     const rewritten = await rewriteBash(original, getIgnoreMode(pi));
